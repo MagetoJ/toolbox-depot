@@ -25,7 +25,10 @@ def create_app():
     
     # Configuration
     app.secret_key = os.environ.get("SESSION_SECRET", "dev-secret-key-change-in-production")
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "postgresql://localhost/toolbox_depot")
+    
+    # Use INTERNAL_DATABASE_URL if available, otherwise fall back to DATABASE_URL
+    database_url = os.environ.get("INTERNAL_DATABASE_URL") or os.environ.get("DATABASE_URL", "postgresql://localhost/toolbox_depot")
+    app.config["SQLALCHEMY_DATABASE_URI"] = database_url
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
         "pool_recycle": 300,
         "pool_pre_ping": True,

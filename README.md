@@ -19,7 +19,7 @@ A full-stack e-commerce platform for tools and hardware supplies.
 
 ## Local Development Setup
 
-### Option 1: Using Docker Compose (Recommended)
+### Option 1: Using Docker Compose (Recommended for Docker users)
 
 1. Clone the repository:
    ```bash
@@ -27,18 +27,47 @@ A full-stack e-commerce platform for tools and hardware supplies.
    cd ToolboxDepot
    ```
 
-2. Start the PostgreSQL database:
+2. Install Docker and Docker Compose, then start PostgreSQL:
    ```bash
    docker-compose up -d postgres
    ```
 
-3. Update your `.env` file to use the local database:
-   ```env
-   # Comment out the remote database URL
-   # DATABASE_URL=postgresql://neondb_owner:...
-   
-   # Uncomment the local database URL
-   DATABASE_URL=postgresql://postgres:password@localhost:5432/toolbox_depot
+3. Install Python dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. Initialize the database:
+   ```bash
+   python db_manager.py create
+   python db_manager.py seed
+   ```
+
+5. Run the application:
+   ```bash
+   python main.py
+   ```
+
+6. (Optional) Start pgAdmin:
+   ```bash
+   docker-compose up -d pgadmin
+   ```
+   Access at http://localhost:8080 with admin@toolboxdepot.com / admin123
+
+### Option 2: Local PostgreSQL Installation (Recommended for Windows)
+
+1. Run the automated setup script:
+   ```bash
+   python setup_local_db.py
+   ```
+
+2. If PostgreSQL is not installed, the script will show installation options:
+   - Download from https://www.postgresql.org/download/windows/
+   - Or use package managers like Chocolatey or Winget
+
+3. After PostgreSQL installation, run the setup script again:
+   ```bash
+   python setup_local_db.py
    ```
 
 4. Install Python dependencies:
@@ -48,8 +77,7 @@ A full-stack e-commerce platform for tools and hardware supplies.
 
 5. Initialize the database:
    ```bash
-   python db_manager.py create
-   python db_manager.py seed
+   python db_manager.py reset
    ```
 
 6. Run the application:
@@ -57,26 +85,30 @@ A full-stack e-commerce platform for tools and hardware supplies.
    python main.py
    ```
 
-7. (Optional) Start pgAdmin for database management:
+### Option 3: Using Remote Database (Production)
+
+The application is pre-configured to use a remote Neon database. Simply:
+
+1. Install dependencies:
    ```bash
-   docker-compose up -d pgadmin
+   pip install -r requirements.txt
    ```
-   Access at http://localhost:8080 with admin@toolboxdepot.com / admin123
 
-### Option 2: Local PostgreSQL Installation
-
-1. Install PostgreSQL locally
-2. Create a database named `toolbox_depot`
-3. Update the `.env` file with your local database credentials
-4. Follow steps 4-6 from Option 1
+2. Run the application:
+   ```bash
+   python main.py
+   ```
 
 ## Environment Variables
 
 Create a `.env` file in the project root with:
 
 ```env
-# Database Configuration
-DATABASE_URL=postgresql://your-database-url
+# Remote Database Configuration (Production)
+DATABASE_URL=postgresql://your-remote-database-url
+
+# Local Database Configuration (Development)
+INTERNAL_DATABASE_URL=postgresql://postgres:password@localhost:5432/toolbox_depot
 
 # Session Configuration
 SESSION_SECRET=your-session-secret
@@ -85,6 +117,8 @@ SESSION_SECRET=your-session-secret
 FLASK_ENV=development
 FLASK_DEBUG=1
 ```
+
+**Note:** The application will prioritize `INTERNAL_DATABASE_URL` if available, otherwise it will fall back to `DATABASE_URL`.
 
 ## Database Management
 
