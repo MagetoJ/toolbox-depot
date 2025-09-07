@@ -1,0 +1,126 @@
+Application Name: ToolBox Depot
+
+Application Type: Dynamic, full-stack e-commerce platform
+
+Purpose: To create a modern, dynamic, and fully functional website for selling a wide range of hardware tools and building materials, such as hammers, nails, wrenches, and saws. The website will provide a seamless shopping experience for customers and a robust management system for administrators, with a clean and professional design.
+
+Core Functionality
+Home Page: An engaging landing page featuring a hero section, categories of tools (e.g., Hand Tools, Power Tools, Fasteners), and featured or best-selling products.
+
+Product Catalog: A comprehensive catalog page where users can browse all products. Each product listing will include a high-quality image, name, price, and a short description. Implement advanced filtering and sorting by category, brand, and price.
+
+Product Detail Page: A dedicated page for each product, displaying multiple images (uploaded directly), a detailed description, customer reviews, and options to add to the cart.
+
+Shopping Cart & Checkout: A persistent shopping cart and a secure, multi-step checkout process for placing orders and managing deliveries.
+
+User Authentication: A secure system for customer registration and login.
+
+Admin Dashboard: A secure, multi-level backend panel for managing the entire site.
+
+Product Management: Tools to add, edit, and delete products, including a file upload system for product images (no external URLs).
+
+Order Management: A system to track and update order statuses from placement to delivery.
+
+Customer Management: Tools to view and manage user accounts.
+
+Admin Management: A key feature for the Super Admin.
+
+Super Admin & Role-Based Access:
+
+The super admin has all permissions, including the ability to create, edit, and delete other admin users.
+
+Regular admins have access to product, order, and customer management, but they cannot manage other admin accounts.
+
+Search Functionality: A powerful search bar to help users find tools quickly.
+
+Technical Stack
+Frontend: HTML, CSS with Tailwind CSS for a responsive, modern design, and standard JavaScript.
+
+Backend: Laravel for the backend framework.
+
+Database: PostgreSQL for a robust and reliable database solution.
+
+Communication: All data will be exchanged between the frontend and backend using Blade templates and standard form submissions, leveraging Laravel's built-in features. File uploads will be handled via form submissions to the backend.
+
+Code Structure
+The project will be organized into a standard Laravel folder structure.
+
+Frontend (resources/views/ and public/)
+resources/views/: Contains all the Blade templates.
+
+layouts/:
+
+app.blade.php: The main layout file that other views extend.
+
+products/:
+
+index.blade.php: The product catalog page.
+
+show.blade.php: The product detail page.
+
+cart/:
+
+index.blade.php: The shopping cart view.
+
+checkout/:
+
+shipping.blade.php
+
+payment.blade.php
+
+confirmation.blade.php
+
+auth/:
+
+login.blade.php
+
+register.blade.php
+
+admin/: (Backend panel views)
+
+dashboard.blade.php
+
+products/: create.blade.php, edit.blade.php
+
+users/: index.blade.php (for super admin to manage admins)
+
+public/:
+
+css/: app.css (for Tailwind and custom styles).
+
+js/: app.js (for interactive elements).
+
+images/: Uploaded product images will be stored here.
+
+Backend (app/ and routes/)
+app/Models/: Defines the database models.
+
+User.php
+
+Product.php
+
+Order.php
+
+OrderItem.php
+
+app/Http/Controllers/: Handles business logic and requests.
+
+HomeController.php
+
+ProductController.php
+
+CartController.php
+
+CheckoutController.php
+
+OrderController.php
+
+AdminController.php
+
+routes/: Defines the application's routes.
+
+web.php: All user-facing routes.
+
+database/migrations/:
+
+Migrations for all database tables, including a role field on the users table or a separate roles table to distinguish between super admin, admin, and customer roles.
