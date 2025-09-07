@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Product Catalog - ToolBox Depot{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-filter me-2"></i>Filters</h6>
+                </div>
+                <div class="card-body">
+                    <!-- Categories -->
+                    <h6>Categories</h6>
+                    <div class="list-group list-group-flush mb-3">
+                        <a href="{{ url_for('product_catalog', search=current_search, sort=current_sort) }}" 
+                           class="list-group-item list-group-item-action {% if not current_category %}active{% endif %}">
+                            All Categories
+                        </a>
+                        {% for category in categories %}
+                        <a href="{{ url_for('product_catalog', category=category.id, search=current_search, sort=current_sort) }}" 
+                           class="list-group-item list-group-item-action {% if current_category == category.id|string %}active{% endif %}">
+                            {{ category.name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Sort Options -->
+                    <h6>Sort By</h6>
+                    <div class="list-group list-group-flush">
+                        <a href="{{ url_for('product_catalog', category=current_category, search=current_search, sort='name') }}" 
+                           class="list-group-item list-group-item-action {% if current_sort == 'name' %}active{% endif %}">
+                            Name A-Z
+                        </a>
+                        <a href="{{ url_for('product_catalog', category=current_category, search=current_search, sort='price_asc') }}" 
+                           class="list-group-item list-group-item-action {% if current_sort == 'price_asc' %}active{% endif %}">
+                            Price: Low to High
+                        </a>
+                        <a href="{{ url_for('product_catalog', category=current_category, search=current_search, sort='price_desc') }}" 
+                           class="list-group-item list-group-item-action {% if current_sort == 'price_desc' %}active{% endif %}">
+                            Price: High to Low
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Products Grid -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Products</h2>
+                <span class="text-muted">{{ products.total }} products found</span>
+            </div>
+            
+            {% if products.items %}
+            <div class="row">
+                {% for product in products.items %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100 shadow-sm product-card">
+                        {% if product.image_filename %}
+                        <img src="{{ url_for('static', filename='uploads/' + product.image_filename) }}" 
+                             class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fas fa-tools fa-3x text-white"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body d-flex flex-column">
+                            <h6 class="card-title">{{ product.name }}</h6>
+                            <p class="text-muted small mb-1">{{ product.brand or 'Generic' }}</p>
+                            <p class="card-text text-muted small flex-grow-1">{{ product.description[:100] }}{% if product.description|length > 100 %}...{% endif %}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="h6 text-primary mb-0">${{ "%.2f"|format(product.price) }}</span>
+                                <small class="text-muted">Stock: {{ product.stock_quantity }}</small>
+                            </div>
+                            <div class="mt-2">
+                                <a href="{{ url_for('product_detail', id=product.id) }}" class="btn btn-primary btn-sm w-100">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if products.pages > 1 %}
+            <nav aria-label="Product pagination">
+                <ul class="pagination justify-content-center">
+                    {% if products.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('product_catalog', page=products.prev_num, category=current_category, search=current_search, sort=current_sort) }}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in products.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num != products.page %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('product_catalog', page=page_num, category=current_category, search=current_search, sort=current_sort) }}">
+                                    {{ page_num }}
+                                </a>
+                            </li>
+                            {% else %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                            {% endif %}
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if products.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('product_catalog', page=products.next_num, category=current_category, search=current_search, sort=current_sort) }}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-4x text-muted mb-3"></i>
+                <h4>No products found</h4>
+                <p class="text-muted">Try adjusting your search or filter criteria.</p>
+                <a href="{{ url_for('product_catalog') }}" class="btn btn-primary">Clear Filters</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Orders - ToolBox Depot Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2><i class="fas fa-shopping-cart me-2"></i>Manage Orders</h2>
+    
+    {% if orders.items %}
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders.items %}
+                        <tr>
+                            <td><strong>#{{ order.id }}</strong></td>
+                            <td>{{ order.user.username }}</td>
+                            <td>{{ order.order_items|length }} items</td>
+                            <td>${{ "%.2f"|format(order.total_amount) }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if order.status == 'delivered' else 'primary' if order.status == 'shipped' else 'info' if order.status == 'processing' else 'warning' if order.status == 'pending' else 'danger' }}">
+                                    {{ order.status.title() }}
+                                </span>
+                            </td>
+                            <td>{{ order.created_at.strftime('%m/%d/%Y %I:%M %p') }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" class="btn btn-outline-primary dropdown-toggle" 
+                                            data-bs-toggle="dropdown">
+                                        Update Status
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="{{ url_for('admin_update_order_status', id=order.id, status='pending') }}">
+                                            <i class="fas fa-clock me-2"></i>Pending
+                                        </a></li>
+                                        <li><a class="dropdown-item" href="{{ url_for('admin_update_order_status', id=order.id, status='processing') }}">
+                                            <i class="fas fa-cog me-2"></i>Processing
+                                        </a></li>
+                                        <li><a class="dropdown-item" href="{{ url_for('admin_update_order_status', id=order.id, status='shipped') }}">
+                                            <i class="fas fa-shipping-fast me-2"></i>Shipped
+                                        </a></li>
+                                        <li><a class="dropdown-item" href="{{ url_for('admin_update_order_status', id=order.id, status='delivered') }}">
+                                            <i class="fas fa-check me-2"></i>Delivered
+                                        </a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item text-danger" href="{{ url_for('admin_update_order_status', id=order.id, status='cancelled') }}">
+                                            <i class="fas fa-times me-2"></i>Cancelled
+                                        </a></li>
+                                    </ul>
+                                </div>
+                                
+                                <button class="btn btn-outline-info btn-sm" type="button" 
+                                        data-bs-toggle="collapse" data-bs-target="#order-{{ order.id }}" 
+                                        aria-expanded="false">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="7" class="p-0">
+                                <div class="collapse" id="order-{{ order.id }}">
+                                    <div class="card card-body m-3">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <h6>Shipping Address:</h6>
+                                                <p>{{ order.shipping_address }}</p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <h6>Order Items:</h6>
+                                                <ul class="list-unstyled">
+                                                    {% for item in order.order_items %}
+                                                    <li>{{ item.product.name }} × {{ item.quantity }} - ${{ "%.2f"|format(item.price * item.quantity) }}</li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pagination -->
+    {% if orders.pages > 1 %}
+    <nav aria-label="Orders pagination" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if orders.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('admin_orders', page=orders.prev_num) }}">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for page_num in orders.iter_pages() %}
+                {% if page_num %}
+                    {% if page_num != orders.page %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin_orders', page=page_num) }}">{{ page_num }}</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                    {% endif %}
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if orders.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('admin_orders', page=orders.next_num) }}">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+        <h4>No orders found</h4>
+        <p class="text-muted">Orders will appear here once customers start purchasing.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
