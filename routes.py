@@ -7,7 +7,7 @@ from flask_login import login_user, logout_user, login_required, current_user
 from sqlalchemy import or_
 from app import app, db
 from models import User, Product, Category, Order, OrderItem, CartItem
-from forms import LoginForm, RegistrationForm, ProductForm, CategoryForm, CheckoutForm, UserForm
+from forms import LoginForm, RegistrationForm, ProductForm, CategoryForm, CheckoutForm, UserForm, CreateUserForm
 
 def admin_required(f):
     """Decorator to require admin or super_admin role"""
@@ -391,6 +391,27 @@ def admin_edit_user(id):
         return redirect(url_for('admin_users'))
     
     return render_template('admin/edit_user.html', form=form, user=user)
+
+@app.route('/admin/users/create', methods=['GET', 'POST'])
+@login_required
+@super_admin_required
+def admin_create_user():
+    """Create new user (super admin only)"""
+    form = CreateUserForm()
+    
+    if form.validate_on_submit():
+        user = User(
+            username=form.username.data,
+            email=form.email.data,
+            password_hash=generate_password_hash(form.password.data),
+            role=form.role.data
+        )
+        db.session.add(user)
+        db.session.commit()
+        flash(f'User {user.username} created successfully!', 'success')
+        return redirect(url_for('admin_users'))
+    
+    return render_template('admin/create_user.html', form=form)
 
 # Initialize categories if none exist - moved to app.py
 

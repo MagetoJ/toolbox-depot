@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Access Forbidden - ToolBox Depot{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="error-page">
+                <i class="fas fa-ban fa-5x text-danger mb-4"></i>
+                <h1 class="display-4">403</h1>
+                <h2>Access Forbidden</h2>
+                <p class="lead text-muted mb-4">You don't have permission to access this resource.</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <i class="fas fa-home me-2"></i>Go Home
+                    </a>
+                    {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
